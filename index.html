@@ -667,5 +667,31 @@
         render();
       })();
     </script>
+  <!-- Page view counter: sends each visit to Grace's Google Sheet -->
+    <script>
+      (function () {
+        var URL_ = 'https://script.google.com/macros/s/AKfycbz19asRvJJY7llnUjOB43Slq_fcpbrSFNaW0TYZvCA1Xm6Cfq9-XnrF5uLRR6hfrosZ9g/exec';
+        var vid = '', isNew = true;
+        try {
+          vid = localStorage.getItem('ggp_vid') || '';
+          isNew = !vid;
+          if (!vid) { vid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('ggp_vid', vid); }
+        } catch (e) {}
+        var device = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'Phone' : 'Computer';
+        var from = document.referrer ? document.referrer.replace(/^https?:\/\//, '').split('/')[0] : 'Direct link / app';
+        function send(eventName) {
+          var body = new URLSearchParams({ event: eventName, vid: vid, visitor: isNew ? 'New' : 'Returning', device: device, ref: from });
+          try { if (navigator.sendBeacon && navigator.sendBeacon(URL_, body)) return; } catch (e) {}
+          try { fetch(URL_, { method: 'POST', mode: 'no-cors', body: body }); } catch (e) {}
+        }
+        if (location.protocol !== 'file:' && location.hostname.indexOf('github.io') !== -1) {
+          send('Page view');
+          document.addEventListener('click', function (e) {
+            if (e.target.closest && e.target.closest('[data-action="open-contribute"],[data-action="open-grace"]')) send('Message Grace tap');
+          }, true);
+        }
+      })();
+    </script>
+  
   </body>
 </html>
